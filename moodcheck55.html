@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindCheck - Daily Check-in</title>
+<!-- Chart.js for Module 5 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f7f6; margin:0; padding:20px; }
+  .container { background: white; border-radius: 12px; padding: 20px; max-width: 700px; margin: 20px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1);}
+  h1,h2,h3 { color: #2c3e50; }
+  .question-block { margin-bottom: 20px; }
+  .rating-group { display:flex; justify-content: space-between; }
+  .rating-group input { display:none; }
+  .rating-group label { font-size:28px; cursor:pointer; opacity:0.5; transition:0.2s; }
+  .rating-group input:checked + label { opacity:1; transform:scale(1.2);}
+  button { background:#3498db; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; width:100%; font-size:16px; margin-top:10px;}
+  button:hover { background:#2980b9; }
+  table { width:100%; border-collapse:collapse; margin-top:15px; }
+  th,td { border:1px solid #ddd; padding:8px; text-align:center; }
+  th { background:#f0f0f0; }
+  #feedback { margin-top:10px; color:green; text-align:center; }
+  ul { margin-left:20px; }
+  canvas { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- Module 1: Daily Check-in Form -->
+<div class="container" id="checkin-container">
+  <h1>Daily Check-in</h1>
+  <p id="current-date"></p>
+
+  <form id="mindcheck-form">
+    <div class="question-block">
+      <p>1. How would you rate your day?</p>
+      <div class="rating-group">
+        <input type="radio" id="mood-1" name="overall_mood" value="1" required><label for="mood-1">😩</label>
+        <input type="radio" id="mood-2" name="overall_mood" value="2"><label for="mood-2">😟</label>
+        <input type="radio" id="mood-3" name="overall_mood" value="3"><label for="mood-3">😐</label>
+        <input type="radio" id="mood-4" name="overall_mood" value="4"><label for="mood-4">🙂</label>
+        <input type="radio" id="mood-5" name="overall_mood" value="5"><label for="mood-5">😄</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <p>2. How stressed did you feel?</p>
+      <div class="rating-group">
+        <input type="radio" id="stress-1" name="stress_level" value="1" required><label for="stress-1">😌</label>
+        <input type="radio" id="stress-2" name="stress_level" value="2"><label for="stress-2">😬</label>
+        <input type="radio" id="stress-3" name="stress_level" value="3"><label for="stress-3">😥</label>
+        <input type="radio" id="stress-4" name="stress_level" value="4"><label for="stress-4">😰</label>
+        <input type="radio" id="stress-5" name="stress_level" value="5"><label for="stress-5">🥵</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <p>3. How was your energy level today?</p>
+      <div class="rating-group">
+        <input type="radio" id="energy-1" name="energy_level" value="1" required><label for="energy-1">😴</label>
+        <input type="radio" id="energy-2" name="energy_level" value="2"><label for="energy-2">⬇️</label>
+        <input type="radio" id="energy-3" name="energy_level" value="3"><label for="energy-3">😐</label>
+        <input type="radio" id="energy-4" name="energy_level" value="4"><label for="energy-4">⚡</label>
+        <input type="radio" id="energy-5" name="energy_level" value="5"><label for="energy-5">🚀</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <p>4. How would you rate your sleep last night?</p>
+      <div class="rating-group">
+        <input type="radio" id="sleep-1" name="sleep_quality" value="1" required><label for="sleep-1">😫</label>
+        <input type="radio" id="sleep-2" name="sleep_quality" value="2"><label for="sleep-2">🥱</label>
+        <input type="radio" id="sleep-3" name="sleep_quality" value="3"><label for="sleep-3">😐</label>
+        <input type="radio" id="sleep-4" name="sleep_quality" value="4"><label for="sleep-4">😴</label>
+        <input type="radio" id="sleep-5" name="sleep_quality" value="5"><label for="sleep-5">😇</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <p>5. How accomplished did you feel?</p>
+      <div class="rating-group">
+        <input type="radio" id="acc-1" name="accomplishment" value="1" required><label for="acc-1">🤷</label>
+        <input type="radio" id="acc-2" name="accomplishment" value="2"><label for="acc-2">📝</label>
+        <input type="radio" id="acc-3" name="accomplishment" value="3"><label for="acc-3">✅</label>
+        <input type="radio" id="acc-4" name="accomplishment" value="4"><label for="acc-4">🏆</label>
+        <input type="radio" id="acc-5" name="accomplishment" value="5"><label for="acc-5">🏅</label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <p>6. How connected did you feel to others?</p>
+      <div class="rating-group">
+        <input type="radio" id="social-1" name="social_connection" value="1" required><label for="social-1">👤</label>
+        <input type="radio" id="social-2" name="social_connection" value="2"><label for="social-2">🚶</label>
+        <input type="radio" id="social-3" name="social_connection" value="3"><label for="social-3">🙂</label>
+        <input type="radio" id="social-4" name="social_connection" value="4"><label for="social-4">🤝</label>
+        <input type="radio" id="social-5" name="social_connection" value="5"><label for="social-5">💞</label>
+      </div>
+    </div>
+
+    <button type="submit">Submit Check-in</button>
+    <div id="feedback"></div>
+  </form>
+</div>
+
+<!-- Modules 2-5 -->
+<div class="container" id="analysis-container" style="display:none;">
+  <h2>Your Mood Analysis</h2>
+  <div id="stats"></div>
+
+  <h3>Recent Entries</h3>
+  <table id="log-table">
+    <thead>
+      <tr>
+        <th>Date</th><th>Mood</th><th>Stress</th><th>Energy</th><th>Sleep</th><th>Accomplishment</th><th>Social</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Suggested Activities & Trend Alerts</h3>
+  <ul id="recommendations"></ul>
+
+  <h3>Mood History Graph</h3>
+  <canvas id="moodChart" width="400" height="200"></canvas>
+
+  <button onclick="showCheckin()">← Back to Check-in</button>
+</div>
+
+<script>
+document.getElementById('current-date').textContent =
+  new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+const form = document.getElementById('mindcheck-form');
+const feedback = document.getElementById('feedback');
+const checkinContainer = document.getElementById('checkin-container');
+const analysisContainer = document.getElementById('analysis-container');
+
+// Module 1: Submit check-in
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  const formData = new FormData(form);
+  const entry = {};
+  for(const [key,value] of formData.entries()) entry[key] = Number(value);
+  entry.date = new Date().toISOString();
+
+  let logs = JSON.parse(localStorage.getItem('mindcheck_logs') || "[]");
+  logs.unshift(entry);
+  localStorage.setItem('mindcheck_logs', JSON.stringify(logs));
+
+  feedback.textContent = "✅ Check-in saved!";
+  form.reset();
+
+  setTimeout(() => {
+    feedback.textContent = "";
+    showAnalysis();
+  }, 500);
+});
+
+// Module 3: Recommendations
+function generateRecommendations(entry){
+  const recs=[];
+  if(entry.overall_mood <=2) recs.push("Take a short walk or meditate to boost your mood.");
+  if(entry.stress_level >=4) recs.push("Try deep breathing exercises or listen to relaxing music.");
+  if(entry.energy_level <=2) recs.push("Consider a 10-minute stretch or power nap.");
+  if(entry.sleep_quality <=2) recs.push("Maintain a consistent sleep schedule tonight for better rest.");
+  if(entry.accomplishment <=2) recs.push("Set a small achievable goal for today to feel productive.");
+  if(entry.social_connection <=2) recs.push("Reach out to a friend or family member for support.");
+  if(recs.length===0) recs.push("Great job! Keep up your positive habits today.");
+  return recs;
+}
+
+// Module 4: Trend Detector
+function detectNegativeTrends(logs){
+  let lowMoodStreak=0, highStressStreak=0;
+  for(let i=0;i<logs.length;i++){
+    const e=logs[i];
+    lowMoodStreak = e.overall_mood <=2 ? lowMoodStreak+1 : 0;
+    highStressStreak = e.stress_level >=4 ? highStressStreak+1 : 0;
+  }
+  const trends=[];
+  if(lowMoodStreak>=3) trends.push("⚠️ Low mood streak detected! Consider support or relaxation.");
+  if(highStressStreak>=3) trends.push("⚠️ High stress streak detected! Take breaks and relax.");
+  return trends;
+}
+
+// Module 5: Render Mood Graph
+function renderMoodGraph() {
+  const logs = JSON.parse(localStorage.getItem('mindcheck_logs') || "[]");
+  if(logs.length === 0) return;
+
+  const labels = logs.map(l => new Date(l.date).toLocaleDateString()).reverse();
+  const moodData = logs.map(l => l.overall_mood).reverse();
+  const stressData = logs.map(l => l.stress_level).reverse();
+  const energyData = logs.map(l => l.energy_level).reverse();
+  const sleepData = logs.map(l => l.sleep_quality).reverse();
+
+  const ctx = document.getElementById('moodChart').getContext('2d');
+  if(window.moodChartInstance) window.moodChartInstance.destroy();
+
+  window.moodChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Mood', data: moodData, borderColor: '#3498db', backgroundColor: 'rgba(52,152,219,0.2)', tension: 0.3 },
+        { label: 'Stress', data: stressData, borderColor: '#e74c3c', backgroundColor: 'rgba(231,76,60,0.2)', tension: 0.3 },
+        { label: 'Energy', data: energyData, borderColor: '#f1c40f', backgroundColor: 'rgba(241,196,15,0.2)', tension: 0.3 },
+        { label: 'Sleep', data: sleepData, borderColor: '#2ecc71', backgroundColor: 'rgba(46,204,113,0.2)', tension: 0.3 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'top' },
+        title: { display: true, text: 'Mood & Wellness History' }
+      },
+      scales: { y: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+    }
+  });
+}
+
+// Module 2: Show Analysis
+function showAnalysis(){
+  const logs = JSON.parse(localStorage.getItem('mindcheck_logs') || "[]");
+  if(logs.length === 0) return;
+
+  checkinContainer.style.display = 'none';
+  analysisContainer.style.display = 'block';
+
+  // Average mood
+  const avgMood = (logs.map(l => l.overall_mood).reduce((a,b)=>a+b,0)/logs.length).toFixed(2);
+  document.getElementById('stats').innerHTML = `<p><b>Average Mood:</b> ${avgMood}</p><p><b>Total Entries:</b> ${logs.length}</p>`;
+
+  // Recent logs
+  const tbody = document.querySelector('#log-table tbody');
+  tbody.innerHTML = "";
+  logs.slice(0, 5).forEach(l => {
+    tbody.innerHTML += `<tr>
+      <td>${new Date(l.date).toLocaleString()}</td>
+      <td>${l.overall_mood}</td>
+      <td>${l.stress_level}</td>
+      <td>${l.energy_level}</td>
+      <td>${l.sleep_quality}</td>
+      <td>${l.accomplishment}</td>
+      <td>${l.social_connection}</td>
+    </tr>`;
+  });
+
+  // Recommendations + trends
+  const recList = document.getElementById('recommendations');
+  recList.innerHTML = "";
+  const latestRecs = generateRecommendations(logs[0]);
+  const trendAlerts = detectNegativeTrends(logs);
+  [...latestRecs, ...trendAlerts].forEach(r => {
+    const li = document.createElement('li');
+    li.textContent = r;
+    recList.appendChild(li);
+  });
+
+  // Render graph
+  renderMoodGraph();
+}
+
+// Go back to check-in
+function showCheckin(){
+  checkinContainer.style.display = 'block';
+  analysisContainer.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
